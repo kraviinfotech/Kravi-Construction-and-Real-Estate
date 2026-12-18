@@ -1,0 +1,45 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/server.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "dev": "nodemon --watch src --ext js,mjs,cjs,json --delay 300ms src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test --test-concurrency=1 tests/app.test.js",
+    "bootstrap:super-admin": "node src/cli/bootstrap-super-admin.js",
+    "migrate:phase4a": "node src/cli/phase4a-migrate.js",
+    "migrate:phase4a:apply": "node src/cli/phase4a-migrate.js --apply"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@azure/storage-blob": "^12.32.0",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^8.3.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.6",
+    "morgan": "^1.12.1",
+    "multer": "^2.5.0",
+    "pdfkit": "^0.21.0",
+    "swagger-ui-express": "^5.0.1",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^12.0.0",
+    "nodemon": "^3.1.14",
+    "supertest": "^7.3.2",
+    "vitest": "^4.1.12"
+  }
+}

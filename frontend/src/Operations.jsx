@@ -7,7 +7,7 @@ import api from './api';
 const queryClientKey = ['operations'];
 
 export function PageHeader({ title, subtitle, action }) {
-  return <div className="mb-6 flex items-end justify-between gap-4"><div><h1 className="text-2xl font-semibold text-slate-900">{title}</h1>{subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}</div>{action}</div>;
+  return <div className="mb-6 flex items-end justify-between gap-4"><div><h1 className="!mb-0 !mt-0 !text-2xl !font-semibold text-slate-900">{title}</h1>{subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}</div>{action}</div>;
 }
 
 export function GenericModulePage({ title, subtitle, endpoint, fields = [] }) {

@@ -1,4 +1,5 @@
 import express from 'express';
+import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import User from './user.model.js';
 import Membership from '../membership/membership.model.js';
@@ -11,6 +12,17 @@ import { AppError } from '../../shared/errors.js';
 
 const router = express.Router();
 router.use(authMiddleware, tenantMiddleware);
+router.post('/create', requirePermission('users.manage'), validate(z.object({ body: z.object({ name: z.string().min(2), email: z.email(), password: z.string().min(8), phone: z.string().optional(), roleId: z.string().min(1) }) })), async (req, res, next) => {
+  try {
+    const { name, email, password, roleId, phone } = req.validated.body;
+    const normalizedEmail = email.trim().toLowerCase();
+    if (await User.findOne({ email: normalizedEmail })) throw new AppError(409, 'CONFLICT', 'A user with this email already exists');
+    const user = await User.create({ name: name.trim(), email: normalizedEmail, phone: phone?.trim(), passwordHash: await bcrypt.hash(password, 12), status: 'Active' });
+    const membership = await Membership.create({ companyId: req.companyId, userId: user._id, roleId, status: 'Active', invitedBy: req.user.id });
+    await audit({ companyId: req.companyId, actorId: req.user.id, action: 'USER_CREATED', entityType: 'User', entityId: user._id });
+    res.status(201).json({ success: true, data: { id: user._id, membershipId: membership._id, name: user.name, email: user.email, phone: user.phone, status: user.status } });
+  } catch (error) { next(error); }
+});
 router.get('/', requirePermission('users.view'), async (req, res, next) => {
   try {
     const page = Number(req.query.page || 1), limit = Math.min(Number(req.query.limit || 20), 100);
@@ -23,7 +35,7 @@ router.get('/', requirePermission('users.view'), async (req, res, next) => {
       const search = req.query.search.toLowerCase();
       items = items.filter((m) => m.userId.name.toLowerCase().includes(search) || m.userId.email.includes(search));
     }
-    res.json({ success: true, data: { items: items.map((m) => ({ id: m.userId._id, name: m.userId.name, email: m.userId.email, status: m.status === 'Active' ? m.userId.status : m.status, role: m.roleId?.name, membershipId: m._id })), pagination: { page, limit, total, pages: Math.ceil(total / limit) } } });
+    res.json({ success: true, data: { items: items.map((m) => ({ id: m.userId._id, name: m.userId.name, email: m.userId.email, phone: m.userId.phone, status: m.status === 'Active' ? m.userId.status : m.status, role: m.roleId?.name, membershipId: m._id })), pagination: { page, limit, total, pages: Math.ceil(total / limit) } } });
   } catch (error) { next(error); }
 });
 router.patch('/:membershipId', requirePermission('users.manage'), validate(z.object({ params: z.object({ membershipId: z.string() }), body: z.object({ roleId: z.string().optional(), status: z.enum(['Active','Inactive','Invited']).optional(), name: z.string().optional(), phone: z.string().optional() }) })), async (req, res, next) => {
